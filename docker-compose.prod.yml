@@ -1,0 +1,4 @@
+services:
+  app:
+    build: !reset null
+    image: waedrabah/studentcrud-docker-app:latest
