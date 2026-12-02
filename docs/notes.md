@@ -158,3 +158,173 @@ I added `.env` to `.gitignore` so I would not upload my passwords to GitHub.
 I took screenshots while testing the project and saved them in `docs/screenshots/`.
 
 These screenshots show the Docker commands, API tests, health checks, PowerShell scripts, GitHub Actions, and Pull Request.
+
+---
+
+# 🚀 OS Lab Assignment #3 – VPS Deployment
+
+## About My Work
+
+For Assignment #3, I continued working on my StudentCRUD project from Assignment #2.
+
+My goal was to deploy the Dockerized application on a remote Ubuntu server instead of running it only on my computer.
+
+I used iximiuz Labs as my deployment environment.
+
+## ⚠️ Deployment Problems I Faced
+
+### 1. Cloud Provider Registration Problems
+
+At first, I tried to use Microsoft Azure and Oracle Cloud.
+
+I faced problems with account registration and verification, so I decided to look for another deployment environment.
+
+After trying different options, I chose iximiuz Labs based on my instructor's recommendation.
+
+### 2. Limited Playground Time
+
+I used the free Ubuntu 26.04 Playground on iximiuz Labs.
+
+One problem was the limited session time. When the session ended, I lost the files and tools that I had prepared on the remote server.
+
+Fortunately, my project was already saved on GitHub, and I had saved my screenshots on my computer.
+
+I started a new session and repeated the necessary setup commands.
+
+### 3. Docker Was Not Installed
+
+When I checked Docker on the Ubuntu server, I received a command not found error.
+
+I installed Docker and Docker Compose using:
+
+```bash
+sudo apt update
+sudo apt install -y docker.io docker-compose-v2
+```
+
+Then I started Docker using:
+
+```bash
+sudo systemctl start docker
+```
+
+I checked the installation using:
+
+```bash
+docker --version
+docker compose version
+sudo docker info
+```
+
+Docker was installed successfully, and I was able to continue.
+
+### 4. Maven Connection Problem
+
+After cloning my project from GitHub, I tried to build and run it using Docker Compose.
+
+However, Maven could not download the required Spring Boot dependencies.
+
+The error message included:
+
+```text
+Connection reset by peer
+```
+
+I tested the connection to Maven Central and alternative Maven repositories using curl, but the connection still failed.
+
+Instead of changing my Java code or Spring Boot version, I decided to build the Docker image outside the remote server.
+
+### 5. Slow Internet During Docker Image Upload
+
+I successfully built the Docker image on my computer.
+
+However, when I tried to push the image to Docker Hub, my internet connection was too slow, and the upload failed several times.
+
+One of the errors I received was:
+
+```text
+write: broken pipe
+```
+
+I changed the Docker Engine configuration to reduce the number of concurrent uploads:
+
+```json
+"max-concurrent-uploads": 1
+```
+
+This reduced the number of simultaneous uploads, but the connection was still too slow to complete the process reliably.
+
+### 6. Using GitHub Actions as a Solution
+
+To solve the image upload problem, I updated my existing GitHub Actions workflow.
+
+I added steps to log in to Docker Hub, tag the Docker image, and push it to my Docker Hub repository.
+
+I created a Docker Hub Access Token and stored the credentials in GitHub Actions Secrets:
+
+- DOCKERHUB_USERNAME
+- DOCKERHUB_TOKEN
+
+I did not include the actual token in my source code or screenshots.
+
+I ran the workflow manually from the main branch.
+
+Workflow run #7 completed successfully in 56 seconds, and the Docker image was published to Docker Hub.
+
+I also checked Docker Hub and confirmed that the latest image was available.
+
+Docker image:
+
+```text
+waedrabah/studentcrud-docker-app:latest
+```
+
+### 7. Preparing the Production Configuration
+
+I created a separate file called `docker-compose.prod.yml`.
+
+This file allows me to use the Docker image published on Docker Hub instead of rebuilding the application on the remote server.
+
+I kept the original `docker-compose.yml` file for local development.
+
+I checked the production configuration using:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+```
+
+The configuration check passed without errors, and I pushed the new file to GitHub.
+
+## 🔐 Security During Deployment
+
+I kept the database passwords in a private `.env` file.
+
+I used GitHub Actions Secrets to protect my Docker Hub credentials.
+
+I also checked my Dockerfile, `.dockerignore`, and application configuration before publishing the Docker image.
+
+## 💡 What I Learned from Assignment #3
+
+During this assignment, I learned how to work with a remote Ubuntu environment and install Docker on it.
+
+I also learned that building a Docker image and running it do not have to happen on the same machine.
+
+Using GitHub Actions helped me solve a problem that I could not solve easily with my local internet connection.
+
+I learned how to publish a Docker image to Docker Hub and prepare a separate Docker Compose configuration for deployment.
+
+## 📸 Deployment Documentation
+
+I saved screenshots of the server setup, Docker installation, GitHub repository cloning, build errors, GitHub Actions workflow, and Docker Hub image.
+
+The screenshots are organized in:
+
+`docs/screenshots/`
+
+## Deployment Status
+
+The Docker image has been successfully built and published to Docker Hub.
+
+The production configuration has also been prepared and uploaded to GitHub.
+
+Running the containers on the remote server and verifying the public application URL are still pending.

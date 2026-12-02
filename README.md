@@ -22,6 +22,9 @@ I also used Git and GitHub to organize my changes and keep track of my work.
 - Git and GitHub
 - GitHub Actions
 - PowerShell
+- Docker Hub
+- Ubuntu 26.04 LTS
+- iximiuz Labs
 
 ## ✨ What the Project Can Do
 
@@ -55,6 +58,7 @@ StudentCRUD-Docker/
 ├── .dockerignore
 ├── .gitignore
 ├── docker-compose.yml
+├── docker-compose.prod.yml
 ├── Dockerfile
 ├── mvnw
 ├── mvnw.cmd
@@ -302,6 +306,181 @@ https://github.com/waedtot-svg/StudentCRUD
 
 My original project also has a JavaFX interface. For this assignment, I used the Spring Boot REST API with MySQL inside Docker.
 
+## 🌍 OS Lab Assignment #3 – Production Deployment on VPS
+
+For Assignment #3, I continued working on my StudentCRUD project from Assignment #2.
+
+The goal of this assignment is to deploy my Dockerized application on a remote Ubuntu server instead of running it only on my local computer.
+
+### VPS Provider
+
+I used iximiuz Labs as my deployment environment.
+
+- Provider: iximiuz Labs
+- Environment: Ubuntu 26.04 Playground
+- Operating System: Ubuntu 26.04.1 LTS
+- Plan: Free
+- Architecture: x86_64
+- Terminal: Web-based Linux terminal
+
+The free playground is temporary, so its files and running containers may be lost when the session ends.
+
+### Step 1 – Install Git and Docker
+
+First, I checked the Ubuntu version and Git installation.
+
+```bash
+cat /etc/os-release
+git --version
+```
+
+Git was already installed, but Docker was not available. I installed Docker and Docker Compose using:
+
+```bash
+sudo apt update
+sudo apt install -y docker.io docker-compose-v2
+```
+
+Then I started Docker and checked the installation:
+
+```bash
+sudo systemctl start docker
+docker --version
+docker compose version
+sudo docker info
+```
+
+### Step 2 – Clone the GitHub Repository
+
+I cloned my project from GitHub onto the Ubuntu server.
+
+```bash
+git clone https://github.com/waedtot-svg/StudentCRUD-Docker.git
+cd StudentCRUD-Docker
+ls -la
+```
+
+### Step 3 – Build and Publish the Docker Image
+
+I first tried to build the Docker image directly on the server, but Maven could not download the required Spring Boot dependencies because the connection was reset.
+
+I successfully built the image on my local computer, but uploading it to Docker Hub was difficult because of my slow internet connection.
+
+To solve this problem, I updated my GitHub Actions workflow to build and publish the Docker image automatically when I run the workflow manually from the main branch.
+
+The workflow performs the following steps:
+
+- Checkout the GitHub repository.
+- Build the Docker image.
+- Log in to Docker Hub.
+- Tag the Docker image.
+- Push the image to Docker Hub.
+
+I stored the Docker Hub credentials in GitHub Actions Secrets instead of writing them directly in the workflow file.
+
+The workflow completed successfully, and the Docker image was published to Docker Hub.
+
+### Docker Hub Repository
+
+https://hub.docker.com/r/waedrabah/studentcrud-docker-app
+
+Docker image:
+
+```text
+waedrabah/studentcrud-docker-app:latest
+```
+
+### Step 4 – Production Docker Compose Configuration
+
+I created a separate file called `docker-compose.prod.yml`.
+
+This file uses the published Docker image instead of building the application again on the server.
+
+I kept the original Docker Compose file for local development and Assignment #2.
+
+### Step 5 – Configure the Environment
+
+On a new Ubuntu server, create a `.env` file in the project directory using two different randomly generated database passwords.
+
+```bash
+umask 077
+printf 'DB_PASSWORD=%s\nDB_ROOT_PASSWORD=%s\n' "$(openssl rand -hex 20)" "$(openssl rand -hex 20)" > .env
+```
+
+The `.env` file is excluded from Git and Docker build contexts.
+
+Check the production configuration:
+
+```bash
+sudo docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+```
+
+### Step 6 – Pull and Run the Containers
+
+Pull the application and MySQL images:
+
+```bash
+sudo docker compose -f docker-compose.yml -f docker-compose.prod.yml pull
+```
+
+Start the containers without rebuilding the application:
+
+```bash
+sudo docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --no-build
+```
+
+Check the container status:
+
+```bash
+sudo docker compose -f docker-compose.yml -f docker-compose.prod.yml ps
+```
+
+### Step 7 – Verify the Deployment
+
+Check the application health:
+
+```bash
+curl -fsS http://localhost:9090/actuator/health
+```
+
+Test the StudentCRUD API:
+
+```bash
+curl -fsS http://localhost:9090/students
+```
+
+The application uses port 9090. The iximiuz Labs port publishing feature can be used to access the application through a public URL during the playground session.
+
+Only fictional student records should be used for public testing.
+
+### 🔗 Production URL
+
+Pending deployment verification.
+
+The public URL will be added after the application is successfully deployed and tested on iximiuz Labs.
+
+The URL is temporary and may stop working when the playground session ends.
+
+### Deployment Challenges
+
+During this assignment, I faced several problems:
+
+- Difficulties creating cloud server accounts.
+- Limited runtime in the free playground.
+- Maven connection errors on the remote server.
+- Slow internet connection when pushing Docker images locally.
+
+I solved the image publishing problem by using GitHub Actions and Docker Hub. I also prepared a separate production Docker Compose configuration to avoid rebuilding the image on the remote server.
+
+### Deployment Screenshots and Technical Notes
+
+Deployment screenshots are stored in:
+
+`docs/screenshots/`
+
+More details about my deployment experience and the challenges I faced are included in:
+
+`docs/notes.md`
 ---
 
-*Developed and documented for OS Lab Assignment #2 – Docker & GitHub.*
+*Developed and documented for OS Lab Assignments #2 and #3 – Docker, GitHub, and VPS Deployment.*
