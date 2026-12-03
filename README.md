@@ -455,11 +455,23 @@ Only fictional student records should be used for public testing.
 
 ### 🔗 Production URL
 
-Pending deployment verification.
+I successfully deployed my StudentCRUD application on the iximiuz Labs Ubuntu server.
 
-The public URL will be added after the application is successfully deployed and tested on iximiuz Labs.
+**VPS Provider:** iximiuz Labs
 
-The URL is temporary and may stop working when the playground session ends.
+**Plan:** Free
+
+**Application Port:** 9090
+
+**Public API URL:**
+
+https://6b118a4c131d3539c730f805-eeb76a.node-eu-11b2.iximiuz.com/students
+
+I tested the application through the browser and successfully added a test student to the MySQL database.
+
+Both Docker containers were healthy, and the application health endpoint returned UP.
+
+**Note:** This URL is temporary because the free iximiuz playground has a limited runtime. The URL may stop working when the session ends.
 
 ### Deployment Challenges
 

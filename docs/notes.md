@@ -218,23 +218,8 @@ sudo docker info
 
 Docker was installed successfully, and I was able to continue.
 
-### 4. Maven Connection Problem
 
-After cloning my project from GitHub, I tried to build and run it using Docker Compose.
-
-However, Maven could not download the required Spring Boot dependencies.
-
-The error message included:
-
-```text
-Connection reset by peer
-```
-
-I tested the connection to Maven Central and alternative Maven repositories using curl, but the connection still failed.
-
-Instead of changing my Java code or Spring Boot version, I decided to build the Docker image outside the remote server.
-
-### 5. Slow Internet During Docker Image Upload
+### 4. Slow Internet During Docker Image Upload
 
 I successfully built the Docker image on my computer.
 
@@ -246,15 +231,7 @@ One of the errors I received was:
 write: broken pipe
 ```
 
-I changed the Docker Engine configuration to reduce the number of concurrent uploads:
-
-```json
-"max-concurrent-uploads": 1
-```
-
-This reduced the number of simultaneous uploads, but the connection was still too slow to complete the process reliably.
-
-### 6. Using GitHub Actions as a Solution
+### 5. Using GitHub Actions as a Solution
 
 To solve the image upload problem, I updated my existing GitHub Actions workflow.
 
@@ -279,7 +256,7 @@ Docker image:
 waedrabah/studentcrud-docker-app:latest
 ```
 
-### 7. Preparing the Production Configuration
+### .6 Preparing the Production Configuration
 
 I created a separate file called `docker-compose.prod.yml`.
 
@@ -321,10 +298,18 @@ The screenshots are organized in:
 
 `docs/screenshots/`
 
-## Deployment Status
+## ✅ Deployment Status
 
-The Docker image has been successfully built and published to Docker Hub.
+I successfully completed the deployment of my StudentCRUD application on December 3, 2026.
 
-The production configuration has also been prepared and uploaded to GitHub.
+The Docker image was successfully built using GitHub Actions and published to Docker Hub.
 
-Running the containers on the remote server and verifying the public application URL are still pending.
+I pulled the published Docker image and started the application and MySQL containers using the production Docker Compose configuration.
+
+Both containers were healthy.
+
+I tested the health endpoint and received an UP status. I also tested the REST API and added a test student to the database.
+
+After exposing port 9090, I opened the public URL in my browser and successfully viewed the student data.
+
+The deployment was successful, but the public URL is temporary because I used the free iximiuz Labs playground.
